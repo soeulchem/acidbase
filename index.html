@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산·염기 간접실험실 — 산·염기 세기 비교</title>
+<style>
+:root{
+  color-scheme: light;
+  --plane:#f9f9f7; --surface:#fcfcfb; --surface2:#f2f1ed;
+  --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,.10);
+  --acid:#e34948; --basec:#2a78d6; --neutral:#8d8b85;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --good:#0ca30c; --warn:#fab219; --crit:#d03b3b;
+  --shadow:0 1px 2px rgba(11,11,11,.05),0 8px 24px rgba(11,11,11,.06);
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --plane:#0d0d0d; --surface:#1a1a19; --surface2:#232322;
+  --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,.10);
+  --acid:#e66767; --basec:#3987e5; --neutral:#9b998f;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--plane); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 18px 72px}
+header.top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--ink2);font-size:14px;margin:0}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--surface);color:var(--ink);border:1px solid var(--ring);border-radius:10px;padding:7px 13px;font-size:13.5px;transition:.15s}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--ink);color:var(--plane);border-color:var(--ink)}
+.btn.primary:hover{opacity:.86}
+.btn.sm{padding:4px 9px;font-size:12.5px;border-radius:8px}
+
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--grid);margin-bottom:22px}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;color:var(--ink2);font-size:14px;font-weight:500;margin-bottom:-1px}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--s1);font-weight:650}
+nav.tabs button .n{display:inline-block;width:19px;height:19px;line-height:19px;text-align:center;border-radius:50%;background:var(--surface2);font-size:11.5px;margin-right:6px;color:var(--ink2)}
+nav.tabs button[aria-selected="true"] .n{background:var(--s1);color:#fff}
+section.panel{display:none}
+section.panel.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{font-size:16.5px;margin:0 0 3px;letter-spacing:-.01em}
+.card h3{font-size:14px;margin:18px 0 8px;color:var(--ink2);text-transform:none;letter-spacing:.01em}
+.card .lede{color:var(--ink2);font-size:13.5px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+.note{background:var(--surface2);border-left:3px solid var(--s1);border-radius:0 8px 8px 0;padding:11px 13px;font-size:13px;color:var(--ink2);margin:12px 0}
+.note b{color:var(--ink)}
+.f{font-feature-settings:"tnum";white-space:nowrap}
+.mono{font-variant-numeric:tabular-nums}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ring);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--ink2)}
+.chip.acid{border-color:var(--acid);color:var(--acid)}
+.chip.base{border-color:var(--basec);color:var(--basec)}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--surface2);color:var(--ink2);margin-left:6px;vertical-align:middle}
+.tag.acid{background:color-mix(in srgb,var(--acid) 15%,transparent);color:var(--acid)}
+.tag.base{background:color-mix(in srgb,var(--basec) 15%,transparent);color:var(--basec)}
+.tag.neu{background:var(--surface2);color:var(--ink2)}
+
+/* ── beaker / lab ── */
+.shelf{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.shelf button{border:1px solid var(--ring);background:var(--surface);border-radius:10px;padding:7px 11px;font-size:13px;color:var(--ink);text-align:left}
+.shelf button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--plane)}
+.shelf button small{display:block;font-size:11px;opacity:.65}
+.bench{display:grid;grid-template-columns:230px 1fr;gap:18px}
+@media(max-width:860px){.bench{grid-template-columns:1fr}}
+.beakerBox{display:flex;flex-direction:column;align-items:center;gap:10px}
+.beaker{width:150px;height:170px;border:3px solid var(--axis);border-top:0;border-radius:6px 6px 22px 22px;position:relative;overflow:hidden;background:var(--surface2)}
+.liquid{position:absolute;left:0;right:0;bottom:0;height:70%;transition:background .5s}
+.beaker .lbl{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:#111;mix-blend-mode:luminosity;font-weight:600}
+.readout{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stat{background:var(--surface2);border-radius:10px;padding:8px 12px;text-align:center;min-width:82px}
+.stat .k{font-size:11px;color:var(--muted)}
+.stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tools select{font:inherit;font-size:13px;padding:6px 9px;border-radius:9px;border:1px solid var(--ring);background:var(--surface);color:var(--ink)}
+.particles{display:flex;flex-wrap:wrap;gap:3px;padding:10px;background:var(--surface2);border-radius:10px;min-height:76px;align-content:flex-start}
+.pt{font-size:10.5px;padding:1.5px 5px;border-radius:5px;background:var(--surface);border:1px solid var(--ring);color:var(--ink2)}
+.pt.ion-p{background:color-mix(in srgb,var(--acid) 18%,var(--surface));border-color:var(--acid);color:var(--acid);font-weight:600}
+.pt.ion-n{background:color-mix(in srgb,var(--basec) 18%,var(--surface));border-color:var(--basec);color:var(--basec);font-weight:600}
+.bulb{display:flex;align-items:center;gap:10px}
+.bulbGlass{width:26px;height:26px;border-radius:50%;border:2px solid var(--axis);background:var(--surface2)}
+
+/* ── tables ── */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.03em}
+tbody tr:hover{background:var(--surface2)}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tblwrap table{min-width:600px}
+
+/* ── bar chart ── */
+.chart{margin-top:6px}
+.bar{display:grid;grid-template-columns:118px 1fr 54px;align-items:center;gap:10px;margin-bottom:7px}
+.bar .name{font-size:12.5px;color:var(--ink2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{position:relative;height:19px;background:linear-gradient(90deg,var(--surface2),var(--surface2));border-radius:4px}
+.track .seg{position:absolute;top:0;bottom:0;border-radius:4px}
+.track .mid{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--axis)}
+.bar .val{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.axisrow{display:grid;grid-template-columns:118px 1fr 54px;gap:10px;font-size:11px;color:var(--muted);margin-top:2px}
+.axisrow .ticks{display:flex;justify-content:space-between}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:10px 0 4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+/* ── quiz ── */
+.q{border-bottom:1px solid var(--grid);padding:14px 0}
+.q:last-of-type{border-bottom:0}
+.q p.stem{margin:0 0 9px;font-size:14px;font-weight:600}
+.opt{display:block;padding:7px 11px;border:1px solid var(--ring);border-radius:9px;margin-bottom:6px;font-size:13.5px;cursor:pointer;transition:.13s}
+.opt:hover{background:var(--surface2)}
+.opt input{margin-right:8px}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface))}
+.opt.no{border-color:var(--crit);background:color-mix(in srgb,var(--crit) 10%,var(--surface))}
+.score{font-size:15px;font-weight:700}
+.hidden{display:none}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>산·염기 간접실험실</h1>
+    <p class="sub">브뢴스테드–로우리 짝산·짝염기 · 간접실험으로 산과 염기의 세기 비교 &nbsp;|&nbsp; 고등학교 화학Ⅰ·Ⅱ</p>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="themeBtn">🌙 다크 모드</button>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-p="p2"><span class="n">1</span>간접실험 ① 산·염기 pH</button>
+  <button role="tab" aria-selected="false" data-p="p3"><span class="n">2</span>간접실험 ② 염의 액성</button>
+  <button role="tab" aria-selected="false" data-p="p5"><span class="n">3</span>형성평가</button>
+</nav>
+
+<div class="card" style="border-left:3px solid var(--warn)">
+  <h2>🔍 탐구 활동 — AI가 만든 자료 검증하기</h2>
+  <p class="lede" style="margin:0">
+    이 웹앱은 AI가 만들었습니다. <b>AI가 만든 결과물에도 오류가 있을 수 있습니다.</b>
+    각 탭의 자료를 화학적 근거를 가지고 검토하여 <b>잘못된 곳을 찾아내고</b>, 무엇이 어떻게 잘못되었는지,
+    왜 그렇게 판단했는지를 근거와 함께 설명해 보세요. 화면의 값이 서로 <b>모순되지 않는지</b>(Ka와 pH, 이온화도와 [H₃O⁺], 설명 문장과 측정값 등) 교차 확인하는 것이 핵심입니다.
+  </p>
+</div>
+
+<!-- ══════════ TAB 2 ══════════ -->
+<section class="panel on" id="p2">
+  <div class="card">
+    <h2>간접실험 ① 같은 농도(0.1 M)에서 산·염기의 pH와 전도도 비교</h2>
+    <p class="lede">
+      <b>탐구 질문</b> — 농도가 같은데도 산마다 pH가 다른 이유는? <br>
+      농도를 0.1 M로 <b>고정</b>했으므로 pH 차이는 오직 <b>이온화 정도(산의 세기)</b> 때문입니다. 이것이 세기를 직접 재지 않고 알아내는 <b>간접실험</b>입니다.
+    </p>
+    <div class="shelf" id="shelfA"></div>
+    <div class="bench">
+      <div class="beakerBox">
+        <div class="beaker"><div class="liquid" id="liqA"></div><div class="lbl" id="liqLblA"></div></div>
+        <div class="bulb"><span style="font-size:12px;color:var(--muted)">전도도</span><span class="bulbGlass" id="bulbA"></span><span id="bulbTxtA" style="font-size:12px;color:var(--ink2)"></span></div>
+      </div>
+      <div>
+        <div class="tools">
+          <label style="font-size:12.5px;color:var(--muted);align-self:center">지시약</label>
+          <select id="indA">
+            <option value="uni">만능 지시약</option>
+            <option value="btb">BTB 용액</option>
+            <option value="pp">페놀프탈레인</option>
+            <option value="mo">메틸오렌지</option>
+            <option value="none">없음 (무색)</option>
+          </select>
+          <button class="btn" id="recA">📋 측정값 기록</button>
+          <button class="btn sm" id="clrA">표 비우기</button>
+        </div>
+        <div class="readout" id="roA"></div>
+        <h3>수용액 속 입자 모형 <span style="font-weight:400;font-size:11.5px">(용질 입자 100개 기준)</span></h3>
+        <div class="particles" id="ptA"></div>
+        <div id="expA" class="note"></div>
+      </div>
+    </div>
+    <h3>실험 데이터 표</h3>
+    <div class="tblwrap"><table id="tblA">
+      <thead><tr><th>용액 (0.1 M)</th><th>액성</th><th>pH</th><th>[H₃O⁺] (M)</th><th>이온화도 α</th><th>상대 전도도</th><th>Ka 또는 Kb</th></tr></thead>
+      <tbody></tbody></table></div>
+    <p id="emptyA" style="font-size:13px;color:var(--muted)">시약을 고르고 <b>측정값 기록</b>을 누르면 표가 채워집니다.</p>
+    <div id="chartAbox" class="hidden">
+      <h3>0.1 M 용액의 pH 비교</h3>
+      <div class="legend"><span><i style="background:var(--acid)"></i>산성 (pH&lt;7)</span><span><i style="background:var(--neutral)"></i>중성</span><span><i style="background:var(--basec)"></i>염기성 (pH&gt;7)</span></div>
+      <div class="chart" id="chartA"></div>
+      <div class="axisrow"><span></span><span class="ticks"><span>0</span><span>7</span><span>14</span></span><span></span></div>
+    </div>
+    <div class="note"><b>결론으로 가는 길</b> — 같은 0.1 M인데 HCl은 pH 1.0, CH₃COOH는 pH 2.9입니다. HCl은 거의 모두 이온화(α≈1)했고 CH₃COOH는 약 1.3%만 이온화했기 때문입니다. 즉 <b>같은 농도에서 pH가 낮을수록 강한 산</b>이고, 전구는 더 밝게 켜집니다.</div>
+  </div>
+</section>
+
+<!-- ══════════ TAB 3 ══════════ -->
+<section class="panel" id="p3">
+  <div class="card">
+    <h2>간접실험 ② 염 수용액의 액성으로 짝염기의 세기 알아내기</h2>
+    <p class="lede">
+      <b>탐구 질문</b> — 산도 염기도 아닌 <b>염</b>을 물에 녹였는데 왜 산성·염기성이 될까? <br>
+      염이 내놓은 이온 중 하나가 물과 양성자를 주고받기 때문입니다. 그 결과 나타나는 액성을 보면 <b>그 이온(짝염기·짝산)의 세기</b>를, 나아가 <b>모체 산·염기의 세기</b>를 거꾸로 알아낼 수 있습니다.
+    </p>
+    <div class="shelf" id="shelfB"></div>
+    <div class="bench">
+      <div class="beakerBox">
+        <div class="beaker"><div class="liquid" id="liqB"></div><div class="lbl" id="liqLblB"></div></div>
+        <div class="readout" id="roB2"></div>
+      </div>
+      <div>
+        <div class="tools">
+          <label style="font-size:12.5px;color:var(--muted);align-self:center">지시약</label>
+          <select id="indB">
+            <option value="uni">만능 지시약</option>
+            <option value="btb">BTB 용액</option>
+            <option value="pp">페놀프탈레인</option>
+            <option value="mo">메틸오렌지</option>
+            <option value="none">없음 (무색)</option>
+          </select>
+          <button class="btn" id="recB">📋 측정값 기록</button>
+          <button class="btn sm" id="clrB">표 비우기</button>
+        </div>
+        <div class="readout" id="roB"></div>
+        <h3>이온 분석</h3>
+        <div id="ionB"></div>
+        <div id="expB" class="note"></div>
+      </div>
+    </div>
+    <h3>실험 데이터 표</h3>
+    <div class="tblwrap"><table id="tblB">
+      <thead><tr><th>염 (0.1 M)</th><th>양이온</th><th>음이온</th><th>pH</th><th>액성</th><th>물과 반응하는 이온</th></tr></thead>
+      <tbody></tbody></table></div>
+    <p id="emptyB" style="font-size:13px;color:var(--muted)">염을 고르고 <b>측정값 기록</b>을 누르면 표가 채워집니다.</p>
+
+    <div class="note"><b>추론의 논리</b><br>
+      ① CH₃COONa 수용액이 염기성 → CH₃COO⁻가 물에서 H⁺를 받았다 → CH₃COO⁻는 <b>세기가 있는 짝염기</b> → 그 짝산 CH₃COOH는 <b>약산</b>.<br>
+      ② KNO₃ 수용액이 중성 → NO₃⁻는 물에서 H⁺를 받지 못한다 → NO₃⁻는 <b>매우 약한 짝염기</b> → 그 짝산 HNO₃는 <b>강산</b>.<br>
+      ③ NH₄Cl 수용액이 산성 → NH₄⁺가 물에 H⁺를 주었다 → NH₄⁺는 <b>약산</b> → 그 짝염기 NH₃는 <b>약염기</b>.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TAB 5 ══════════ -->
+<section class="panel" id="p5">
+  <div class="card">
+    <h2>형성평가 (5문항)</h2>
+    <p class="lede">모두 답한 뒤 채점하면 <b>정답만</b> 표시됩니다. 해설은 제공되지 않으니, 각 문항을 왜 그렇게 판단했는지 직접 근거를 들어 설명해 보세요.</p>
+    <div id="quiz"></div>
+    <div class="tools" style="margin-top:14px">
+      <button class="btn primary" id="quizGrade">채점하기</button>
+      <button class="btn" id="quizReset">다시 풀기</button>
+      <span id="quizScore" class="score" style="align-self:center;margin-left:8px"></span>
+    </div>
+  </div>
+</section>
+
+<footer>모든 pH 값은 25 ℃, 0.1 M, 활동도 = 농도 가정 아래 Ka·Kb로부터 계산한 이론값입니다. 전구 밝기는 정성적 모형입니다.</footer>
+</div>
+
+<script>
+/* ══════════════ 공통 ══════════════ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const Kw=1e-14;
+const fmtPH=v=>v.toFixed(2);
+const SUPS={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':''};
+const sup=s=>String(s).split('').map(c=>SUPS[c]??c).join('');
+/* 1.8e-5 → 1.8×10⁻⁵ */
+function sci(x,d=1){
+  if(x==null) return '—';
+  const s=x.toExponential(d), [m,e]=s.split('e');
+  return `${m}×10${sup(e)}`;
+}
+
+/* 테마 */
+$('#themeBtn').onclick=()=>{
+  const d=document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme',d?'light':'dark');
+  $('#themeBtn').textContent=d?'🌙 다크 모드':'☀️ 라이트 모드';
+  renderChartA();
+};
+/* 탭 */
+$$('nav.tabs button').forEach(b=>b.onclick=()=>{
+  $$('nav.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));
+  b.setAttribute('aria-selected','true');
+  $$('.panel').forEach(p=>p.classList.remove('on'));
+  $('#'+b.dataset.p).classList.add('on');
+});
+
+/* 지시약 색 */
+const UNI=['#c0392b','#d0402a','#e2542c','#ea6b2a','#eb8f22','#e8b21c','#c9c11a','#7ab648','#2f9e5e','#199e70','#1a8f8a','#2a78d6','#3f52b5','#5b3a9e','#4a2a86'];
+function indicatorColor(ph,ind){
+  const p=Math.max(0,Math.min(14,ph));
+  if(ind==='none') return '#e8f2fb';
+  if(ind==='uni')  return UNI[Math.round(p)];
+  if(ind==='btb')  return p<6?'#e8c92a':(p<=7.6?'#4caf50':'#2a78d6');
+  if(ind==='pp')   return p<8.3?'#eef4fa':(p<10?'#e87ba4':'#c62a6b');
+  if(ind==='mo')   return p<3.1?'#d0402a':(p<4.4?'#ea8b2a':'#e8c92a');
+  return '#e8f2fb';
+}
+function indicatorName(ph,ind){
+  const p=ph;
+  if(ind==='none') return '무색';
+  if(ind==='uni')  return p<3?'붉은색':p<6?'주황~노란색':p<8?'초록색':p<10?'청록~파란색':'남보라색';
+  if(ind==='btb')  return p<6?'노란색':(p<=7.6?'초록색':'파란색');
+  if(ind==='pp')   return p<8.3?'무색':(p<10?'붉은색':'진한 붉은색');
+  if(ind==='mo')   return p<3.1?'붉은색':(p<4.4?'주황색':'노란색');
+  return '';
+}
+function acidity(ph){return ph<6.95?'산성':(ph>7.05?'염기성':'중성');}
+function acidityColor(ph){return ph<6.95?'var(--acid)':(ph>7.05?'var(--basec)':'var(--neutral)');}
+window.addEventListener('resize',()=>renderChartA());
+
+
+/* ══════════════ TAB 2 ══════════════ */
+const REAG=[
+ {n:'염산',f:'HCl',kind:'acid',str:'강산',K:null,pH:1.00,alpha:1.00,cond:100,
+  form:'HCl + H₂O → H₃O⁺ + Cl⁻ (단일 화살표)',
+  desc:'강산이므로 <b>거의 완전히 이온화</b>합니다. 용질 입자 대부분이 이온으로 존재해 전구가 밝게 켜집니다.'},
+ {n:'플루오린화수소산',f:'HF',kind:'acid',str:'약산',K:6.8e-4,pH:3.42,alpha:0.079,cond:7.9,
+  form:'HF + H₂O ⇌ H₃O⁺ + F⁻',
+  desc:'약산 중에서는 비교적 센 편입니다(Ka = 6.8×10⁻⁴). 약 7.9%만 이온화합니다.'},
+ {n:'아세트산(식초)',f:'CH₃COOH',kind:'acid',str:'약산',K:1.8e-5,pH:2.88,alpha:0.013,cond:1.3,
+  form:'CH₃COOH + H₂O ⇌ H₃O⁺ + CH₃COO⁻',
+  desc:'대표적 약산. 같은 0.1 M인데도 HCl보다 pH가 <b>약 1.9 높습니다</b> → [H₃O⁺]가 약 75배 작다는 뜻.'},
+ {n:'수산화나트륨',f:'NaOH',kind:'base',str:'강염기',K:null,pH:13.00,alpha:1.00,cond:100,
+  form:'NaOH → Na⁺ + OH⁻ (완전 해리)',
+  desc:'이온 결합 물질로 물에서 <b>완전히 해리</b>합니다. [OH⁻] = 0.1 M → pOH 1 → pH 13.'},
+ {n:'암모니아',f:'NH₃',kind:'base',str:'약염기',K:1.8e-5,pH:11.12,alpha:0.013,cond:1.3,
+  form:'NH₃ + H₂O ⇌ NH₄⁺ + OH⁻',
+  desc:'OH⁻가 없는 분자인데도 물에서 H⁺를 받아 염기로 작용합니다(Kb = 1.8×10⁻⁵). 약 1.3%만 반응.'}
+];
+let curA=0, dataA=[];
+const shelfA=$('#shelfA');
+REAG.forEach((r,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML=`${r.f}<small>${r.n} · ${r.str}</small>`;
+  b.onclick=()=>{curA=i;renderA();};
+  shelfA.appendChild(b);
+});
+$('#indA').onchange=renderA;
+function renderA(){
+  const r=REAG[curA];
+  $$('#shelfA button').forEach((b,i)=>b.setAttribute('aria-pressed',i===curA));
+  const ind=$('#indA').value;
+  $('#liqA').style.background=indicatorColor(r.pH,ind);
+  $('#liqLblA').textContent=`0.1 M ${r.f}`;
+  $('#roA').innerHTML=`
+    <div class="stat"><div class="k">pH</div><div class="v" style="color:${acidityColor(r.pH)}">${fmtPH(r.pH)}</div></div>
+    <div class="stat"><div class="k">액성</div><div class="v" style="font-size:16px;color:${acidityColor(r.pH)}">${acidity(r.pH)}</div></div>
+    <div class="stat"><div class="k">지시약 색</div><div class="v" style="font-size:14px">${indicatorName(r.pH,ind)}</div></div>
+    <div class="stat"><div class="k">이온화도 α</div><div class="v" style="font-size:16px">${(r.alpha*100).toFixed(r.alpha<0.01?2:1)}%</div></div>`;
+  // 전구
+  const b=Math.pow(r.cond/100,0.35);
+  $('#bulbA').style.background=`rgba(250,178,25,${(0.12+0.88*b).toFixed(2)})`;
+  $('#bulbA').style.boxShadow=b>0.15?`0 0 ${(4+18*b).toFixed(0)}px rgba(250,178,25,${(0.75*b).toFixed(2)})`:'none';
+  $('#bulbTxtA').textContent=r.cond>=50?'매우 밝음':r.cond>=5?'어두움':r.cond>=1?'매우 어두움':'거의 꺼짐';
+  // 입자 모형
+  const ionN=Math.max(1,Math.round(r.alpha*100)), molN=100-ionN;
+  const posLbl=r.kind==='acid'?'H₃O⁺':'OH⁻', negLbl=r.kind==='acid'
+      ? {'HCl':'Cl⁻','HNO₃':'NO₃⁻','HF':'F⁻','HCOOH':'HCOO⁻','CH₃COOH':'CH₃COO⁻','H₂CO₃':'HCO₃⁻'}[r.f]
+      : (r.f==='NaOH'?'Na⁺':'NH₄⁺');
+  let h='';
+  const showMol=Math.min(molN,60), showIon=Math.min(ionN,40);
+  for(let i=0;i<showIon;i++) h+=`<span class="pt ${r.kind==='acid'?'ion-p':'ion-n'}">${posLbl}</span><span class="pt ion-${r.kind==='acid'?'n':'p'}">${negLbl}</span>`;
+  for(let i=0;i<showMol;i++) h+=`<span class="pt">${r.f}</span>`;
+  if(molN>60) h+=`<span class="pt">…외 ${molN-60}개</span>`;
+  if(r.alpha===1) h+=`<span class="pt">… (총 100쌍)</span>`;
+  $('#ptA').innerHTML=h;
+  $('#expA').innerHTML=`<b>${r.form}</b><br>${r.desc}`;
+}
+$('#recA').onclick=()=>{
+  const r=REAG[curA];
+  if(dataA.some(d=>d.f===r.f)) return;
+  dataA.push(r); renderTblA();
+};
+$('#clrA').onclick=()=>{dataA=[];renderTblA();};
+function renderTblA(){
+  const tb=$('#tblA tbody'); tb.innerHTML='';
+  dataA.forEach(r=>{
+    const H=Math.pow(10,-r.pH);
+    tb.insertAdjacentHTML('beforeend',`<tr>
+      <td><b>${r.f}</b> <span class="tag ${r.kind==='acid'?'acid':'base'}">${r.str}</span></td>
+      <td style="color:${acidityColor(r.pH)}">${acidity(r.pH)}</td>
+      <td>${fmtPH(r.pH)}</td>
+      <td>${sci(H)}</td>
+      <td>${(r.alpha*100).toFixed(r.alpha<0.01?2:1)}%</td>
+      <td>${r.cond}</td>
+      <td>${r.K?sci(r.K):'— (완전 이온화)'}</td></tr>`);
+  });
+  $('#emptyA').style.display=dataA.length?'none':'block';
+  $('#chartAbox').classList.toggle('hidden',dataA.length<2);
+  renderChartA();
+}
+function renderChartA(){
+  if(dataA.length<2) return;
+  const c=$('#chartA'); c.innerHTML='';
+  [...dataA].sort((a,b)=>a.pH-b.pH).forEach(r=>{
+    const x7=7/14*100, xv=r.pH/14*100;
+    const left=Math.min(x7,xv), w=Math.abs(xv-x7);
+    c.insertAdjacentHTML('beforeend',`<div class="bar" title="0.1 M ${r.f} — pH ${fmtPH(r.pH)} (${acidity(r.pH)})">
+      <span class="name">${r.f}</span>
+      <span class="track"><span class="mid" style="left:${x7}%"></span>
+        <span class="seg" style="left:${left}%;width:${Math.max(w,0.6)}%;background:${acidityColor(r.pH)}"></span></span>
+      <span class="val" style="color:${acidityColor(r.pH)}">${fmtPH(r.pH)}</span></div>`);
+  });
+}
+renderA();
+
+/* ══════════════ TAB 3 ══════════════ */
+const SALT=[
+ {f:'KNO₃',n:'질산 칼륨',cat:'K⁺',an:'NO₃⁻',pH:7.00,react:'없음',
+  why:'K⁺(강염기 KOH 유래)와 NO₃⁻(강산 HNO₃의 짝염기) 모두 물과 반응하지 않습니다.',
+  infer:'⇒ NO₃⁻는 매우 약한 짝염기 ⇒ <b>HNO₃는 강산</b>'},
+ {f:'CH₃COONa',n:'아세트산 나트륨',cat:'Na⁺',an:'CH₃COO⁻',pH:8.87,react:'CH₃COO⁻',
+  why:'CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻ — 셋 중 pH가 가장 높아 짝염기 세기가 가장 큽니다.',
+  infer:'⇒ CH₃COO⁻는 센 짝염기 ⇒ <b>CH₃COOH는 HF·HCOOH보다 약한 산</b>'},
+ {f:'Na₂CO₃',n:'탄산 나트륨(소다회)',cat:'Na⁺',an:'CO₃²⁻',pH:4.35,react:'CO₃²⁻',
+  why:'CO₃²⁻ + H₂O ⇌ HCO₃⁻ + OH⁻ — Kb = 2.1×10⁻⁴로 매우 크므로 <b>강한 염기성</b>을 띱니다.',
+  infer:'⇒ CO₃²⁻는 매우 센 짝염기 ⇒ <b>HCO₃⁻는 극히 약한 산</b>'},
+ {f:'NH₄Cl',n:'염화 암모늄',cat:'NH₄⁺',an:'Cl⁻',pH:5.13,react:'NH₄⁺',
+  why:'NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺ — <b>양이온</b>이 산으로 작용해 산성이 됩니다. Cl⁻는 반응하지 않습니다.',
+  infer:'⇒ NH₄⁺는 약산(Ka = 5.6×10⁻¹⁰) ⇒ <b>NH₃는 약염기</b>'},
+];
+let curB=0, dataB=[];
+const shelfB=$('#shelfB');
+SALT.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML=`${s.f}<small>${s.n}</small>`;
+  b.onclick=()=>{curB=i;renderB();};
+  shelfB.appendChild(b);
+});
+$('#indB').onchange=renderB;
+function renderB(){
+  const s=SALT[curB];
+  $$('#shelfB button').forEach((b,i)=>b.setAttribute('aria-pressed',i===curB));
+  const ind=$('#indB').value;
+  $('#liqB').style.background=indicatorColor(s.pH,ind);
+  $('#liqLblB').textContent=`0.1 M ${s.f}`;
+  $('#roB2').innerHTML='';
+  $('#roB').innerHTML=`
+    <div class="stat"><div class="k">pH</div><div class="v" style="color:${acidityColor(s.pH)}">${fmtPH(s.pH)}</div></div>
+    <div class="stat"><div class="k">액성</div><div class="v" style="font-size:16px;color:${acidityColor(s.pH)}">${acidity(s.pH)}</div></div>
+    <div class="stat"><div class="k">지시약 색</div><div class="v" style="font-size:14px">${indicatorName(s.pH,ind)}</div></div>`;
+  $('#ionB').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px">
+      <b>${s.f}(aq)</b><span style="color:var(--muted)">→</span>
+      <span class="chip acid">${s.cat}</span><span style="color:var(--muted)">+</span>
+      <span class="chip base">${s.an}</span>
+      <span style="color:var(--muted)">|</span>
+      <span style="font-size:13px;color:var(--ink2)">물과 반응하는 이온: <b>${s.react}</b></span>
+    </div>`;
+  $('#expB').innerHTML=`${s.why}<br><span style="color:var(--good)">${s.infer}</span>`;
+}
+$('#recB').onclick=()=>{const s=SALT[curB];if(dataB.some(d=>d.f===s.f))return;dataB.push(s);renderTblB();};
+$('#clrB').onclick=()=>{dataB=[];renderTblB();};
+function renderTblB(){
+  const tb=$('#tblB tbody'); tb.innerHTML='';
+  [...dataB].sort((a,b)=>a.pH-b.pH).forEach(s=>{
+    tb.insertAdjacentHTML('beforeend',`<tr>
+      <td><b>${s.f}</b></td><td>${s.cat}</td><td>${s.an}</td><td>${fmtPH(s.pH)}</td>
+      <td style="color:${acidityColor(s.pH)}">${acidity(s.pH)}</td><td>${s.react}</td></tr>`);
+  });
+  $('#emptyB').style.display=dataB.length?'none':'block';
+}
+renderB();
+
+
+
+/* ══════════════ TAB 5 ══════════════ */
+const QUIZ=[
+ {q:'다음 중 <b>짝산–짝염기 쌍</b>으로 옳은 것은?',
+  o:['H₂SO₄ / SO₄²⁻','H₃O⁺ / OH⁻','NH₄⁺ / NH₃','HCl / OH⁻'],a:2},
+ {q:'반응 <b>NH₃ + H₂O ⇌ NH₄⁺ + OH⁻</b>에서 H₂O의 역할은?',
+  o:['브뢴스테드–로우리 산','브뢴스테드–로우리 염기','아레니우스 염기','촉매'],a:0},
+ {q:'25 ℃에서 0.1 M HCl은 pH 1.0, 0.1 M CH₃COOH는 pH 2.9였다. 이 결과의 해석으로 옳은 것은?',
+  o:['CH₃COOH의 농도가 더 묽기 때문이다','CH₃COOH가 HCl보다 이온화 정도가 작기 때문이다','CH₃COOH는 산이 아니기 때문이다','두 용액의 온도가 다르기 때문이다'],a:1},
+ {q:'0.1 M 수용액의 전기 전도도가 <b>가장 작은</b> 것은?',
+  o:['HCl','HF','NaOH','CH₃COOH'],a:3},
+ {q:'0.1 M CH₃COONa 수용액이 <b>염기성</b>인 이유로 옳은 것은?',
+  o:['Na⁺가 물과 반응해 OH⁻를 내놓기 때문','CH₃COO⁻가 물에서 H⁺를 받아 OH⁻가 생기기 때문','CH₃COONa가 아레니우스 염기이기 때문','물이 스스로 염기성이기 때문'],a:1}
+];
+const qbox=$('#quiz');
+QUIZ.forEach((q,i)=>{
+  qbox.insertAdjacentHTML('beforeend',`<div class="q" data-i="${i}">
+    <p class="stem">${i+1}. ${q.q}</p>
+    ${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')}
+  </div>`);
+});
+$('#quizGrade').onclick=()=>{
+  let sc=0;
+  QUIZ.forEach((q,i)=>{
+    const box=$(`.q[data-i="${i}"]`);
+    const sel=$(`input[name="q${i}"]:checked`,box);
+    $$('.opt',box).forEach((l,j)=>{
+      l.classList.remove('ok','no');
+      if(j===q.a) l.classList.add('ok');
+      if(sel&&+sel.value===j&&j!==q.a) l.classList.add('no');
+    });
+    if(sel&&+sel.value===q.a) sc++;
+  });
+  const s=$('#quizScore');
+  s.textContent=`${sc} / ${QUIZ.length} 정답 (${Math.round(sc/QUIZ.length*100)}점)`;
+  s.style.color=sc>=5?'var(--good)':sc>=3?'var(--warn)':'var(--crit)';
+};
+$('#quizReset').onclick=()=>{
+  QUIZ.forEach((q,i)=>{
+    const box=$(`.q[data-i="${i}"]`);
+    $$('.opt',box).forEach(l=>l.classList.remove('ok','no'));
+    $$('input',box).forEach(r=>r.checked=false);
+  });
+  $('#quizScore').textContent='';
+};
+</script>
+</body>
+</html>
